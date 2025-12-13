@@ -119,7 +119,24 @@ class BankController:
                     elif to_acc == acc:
                         lines.append(f"帳戶 {acc} 收到來自帳戶 {from_acc} 的轉帳 {amount} 元")
         self.view.show_query(lines)
+    def show_withdraw(self):
+        self.view.show_withdraw(self.current_user_accounts[0])
 
+    def withdraw(self, amt_str):
+        amt_str = (amt_str or "").strip()
+        if not amt_str.replace(".", "", 1).isdigit():
+            self.view.show_error("錯誤", "請輸入正確金額")
+            return
 
+        amount = float(amt_str)
+        if amount <= 0:
+            self.view.show_error("錯誤", "金額必須大於 0")
+            return
 
-
+        try:
+            self.model.withdraw(self.current_user_accounts[0], amount, note="GUI提款")
+            self.view.show_info("成功", "提款成功")
+            self.view.show_menu_interface()
+        except Exception as e:
+            # 這裡就會顯示「餘額不足」
+            self.view.show_error("錯誤", str(e))
