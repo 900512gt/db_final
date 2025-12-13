@@ -8,12 +8,13 @@ def main():
     root.title("銀行帳戶系統")
     root.geometry("500x350")
 
-    model = BankModel()
+    model = BankModel("bank.db")
+    model.init_db()
+
     view = BankView(root)
     controller = BankController(model, view)
-    view.controller = controller
 
-    view.show_login()
+    view.show_login_form()
     root.mainloop()
 
 if __name__ == "__main__":
