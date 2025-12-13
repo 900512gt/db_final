@@ -146,4 +146,32 @@ class BankModel:
                 (acc, acc)
             )
             return cur.fetchall()
+    def withdraw(self, account_id, amount, note="GUI提款"):
+        with self.connect_db() as db:
+            cur = db.cursor()
+            db.execute("BEGIN IMMEDIATE")
 
+            # 確認帳戶存在 + 取得餘額
+            cur.execute("SELECT balance FROM accounts WHERE account_id=?", (account_id,))
+            row = cur.fetchone()
+            if not row:
+                db.rollback()
+                raise Exception("帳戶不存在")
+
+            if float(row["balance"]) < amount:
+                db.rollback()
+                raise Exception("餘額不足")
+
+            # 扣款
+            cur.execute("UPDATE accounts SET balance = balance - ? WHERE account_id=?", (amount, account_id))
+            if cur.rowcount == 0:
+                db.rollback()
+                raise Exception("帳戶不存在")
+
+            # 寫入交易紀錄（提款：from_account 有值、to_account NULL）
+            cur.execute(
+                "INSERT INTO transactions (from_account, amount, tx_type, note) VALUES (?, ?, 'withdraw', ?)",
+                (account_id, amount, note)
+            )
+
+            db.commit()
