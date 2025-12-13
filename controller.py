@@ -29,42 +29,17 @@ class BankController:
         self.current_user_id = customer_id
         self.current_user_accounts = self.model.get_accounts_by_customer(customer_id)
         self.view.show_menu_interface()
+    def logout(self):
+        
+        if self.current_user_id is None:
+            self.view.show_error("錯誤", "尚未登入")
+            return
 
-    def submit_registration(self, name, phone, email):
-        name = (name or "").strip()
-        phone = (phone or "").strip()
-class BankController:
-    def __init__(self, model, view):
-        self.model = model
-        self.view = view
-        self.view.controller = self
         self.current_user_id = None
         self.current_user_accounts = []
 
-    def show_login_form(self):
-        self.current_user_id = None
-        self.current_user_accounts = []
+        self.view.show_info("登出成功", "您已成功登出")
         self.view.show_login_form()
-
-    def show_register_form(self):
-        self.view.show_register_form()
-
-    def login(self, phone, email):
-        phone = (phone or "").strip()
-        email = (email or "").strip()
-        if not phone or not email:
-            self.view.show_error("錯誤", "請輸入帳號與密碼")
-            return
-
-        customer_id = self.model.get_customer_id_by_login(phone, email)
-        if not customer_id:
-            self.view.show_error("錯誤", "帳號不存在，請先註冊")
-            return
-
-        self.current_user_id = customer_id
-        self.current_user_accounts = self.model.get_accounts_by_customer(customer_id)
-        self.view.show_menu_interface()
-
     def submit_registration(self, name, phone, email):
         name = (name or "").strip()
         phone = (phone or "").strip()
