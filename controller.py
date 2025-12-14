@@ -118,6 +118,9 @@ class BankController:
                         lines.append(f"帳戶 {acc} 轉出 {amount} 元 給帳戶 {to_acc}")
                     elif to_acc == acc:
                         lines.append(f"帳戶 {acc} 收到來自帳戶 {from_acc} 的轉帳 {amount} 元")
+                elif tx_type == "withdraw" and from_acc == acc:
+                        lines.append(f"帳戶 {acc} 提款 {amount} 元")
+
         self.view.show_query(lines)
     def show_withdraw(self):
         self.view.show_withdraw(self.current_user_accounts[0])
