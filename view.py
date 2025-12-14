@@ -1,6 +1,4 @@
 import streamlit as st
-from model import BankModel
-from controller import BankController
 
 # ===== View =====
 class BankWebView:
@@ -27,6 +25,7 @@ class BankWebView:
 
         if st.button("註冊新帳戶"):
             st.session_state.page = "register"
+            st.rerun()
 
     # ===== 註冊 =====
     def show_register_form(self):
@@ -39,16 +38,30 @@ class BankWebView:
             submitted = st.form_submit_button("提交註冊")
             if submitted:
                 self.controller.submit_registration(name, phone, email)
+
         if st.button("返回登入頁"):
             st.session_state.page = "login"
+            st.rerun()
 
     # ===== 主選單 =====
     def show_menu_interface(self):
+
+        # --- 初始化 state ---
         if "confirm_logout" not in st.session_state:
             st.session_state.confirm_logout = False
 
+        # ★ 關鍵：在 radio 出現前處理 reset
+        if st.session_state.get("reset_menu", False):
+            st.session_state.menu_radio = "查詢餘額"
+            st.session_state.reset_menu = False
+
+        if "menu_radio" not in st.session_state:
+            st.session_state.menu_radio = "查詢餘額"
+
         st.sidebar.markdown("## 🏦 銀行系統")
-        st.sidebar.markdown(f"### 👤 帳戶：{self.controller.current_user_accounts[0]}")
+        st.sidebar.markdown(
+            f"### 👤 帳戶：{self.controller.current_user_accounts[0]}"
+        )
 
         menu = st.sidebar.radio(
             "功能選單",
@@ -56,7 +69,7 @@ class BankWebView:
             key="menu_radio"
         )
 
-        # 登出點選 → 顯示確認
+        # --- 登出確認 ---
         if menu == "登出":
             st.session_state.confirm_logout = True
 
@@ -64,7 +77,7 @@ class BankWebView:
             self.show_logout_confirm()
             return
 
-        # 功能選單
+        # --- 功能頁 ---
         if menu == "查詢餘額":
             self.controller.show_balance()
         elif menu == "存款":
@@ -80,14 +93,19 @@ class BankWebView:
     def show_logout_confirm(self):
         st.warning("⚠️ 是否確定要登出？")
         col1, col2 = st.columns(2)
+
         with col1:
             if st.button("✅ 確認登出"):
                 self.controller.logout()
                 st.session_state.confirm_logout = False
+                st.rerun()
+
         with col2:
             if st.button("❌ 取消"):
                 st.session_state.confirm_logout = False
-                st.session_state.menu_radio = "查詢餘額"
+                # ★ 不碰 menu_radio
+                st.session_state.reset_menu = True
+                st.rerun()
 
     # ===== 餘額 =====
     def show_balance(self, balances):
