@@ -70,9 +70,10 @@ class BankView:
         tk.Button(self.root, text="查詢帳戶餘額", command=self.controller.show_balance).pack(fill='x')
         tk.Button(self.root, text="存款", command=self.controller.show_deposit).pack(fill='x')
         tk.Button(self.root, text="轉帳", command=self.controller.show_transfer).pack(fill='x')
+        tk.Button(self.root, text="提款", command=self.controller.show_withdraw).pack(fill='x')
         tk.Button(self.root, text="查詢交易紀錄", command=self.controller.show_query).pack(fill='x')
         tk.Button(self.root,text="登出",fg="red",command=self.controller.logout).pack(fill='x', pady=10)
-        tk.Button(self.root, text="提款", command=self.controller.show_withdraw).pack(fill='x')
+        
     def show_balance(self, balances):
         self.clear_window()
         tk.Label(self.root, text="帳戶餘額查詢").pack()
